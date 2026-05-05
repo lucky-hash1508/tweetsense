@@ -1,0 +1,220 @@
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bird:#1DA1F2;--bird-dark:#0d8ecf;
+    --pos:#16a34a;--neg:#dc2626;--neu:#6b7280;
+    --pos-bg:#f0fdf4;--neg-bg:#fef2f2;--neu-bg:#f9fafb;
+    --color-background-primary:#ffffff;
+    --color-background-secondary:#f3f4f6;
+    --color-background-tertiary:#e5e7eb;
+    --color-text-primary:#111827;
+    --color-text-secondary:#4b5563;
+    --color-text-tertiary:#9ca3af;
+    --color-border-secondary:#e5e7eb;
+    --color-border-tertiary:#f3f4f6;
+  }
+  body{font-family:'DM Sans',sans-serif;background:var(--color-background-primary);color:var(--color-text-primary);padding:0}
+  .app{max-width:700px;margin:0 auto;padding:1.5rem 1rem}
+  .header{text-align:center;margin-bottom:2rem}
+  .header h1{font-family:'Space Mono',monospace;font-size:1.6rem;font-weight:700;letter-spacing:-1px;color:var(--color-text-primary)}
+  .header h1 span{color:var(--bird)}
+  .header p{font-size:0.85rem;color:var(--color-text-secondary);margin-top:0.4rem}
+  .tweet-box{background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:16px;padding:1.25rem;margin-bottom:1rem;box-shadow:0 4px 6px -1px rgba(0,0,0,0.05)}
+  .tweet-box textarea{width:100%;border:none;outline:none;resize:none;font-family:'DM Sans',sans-serif;font-size:1rem;color:var(--color-text-primary);background:transparent;line-height:1.6;margin-top:0.5rem;}
+  .tweet-box textarea::placeholder{color:var(--color-text-tertiary)}
+  .tweet-footer{display:flex;align-items:center;justify-content:space-between;margin-top:0.75rem;padding-top:0.75rem;border-top:0.5px solid var(--color-border-tertiary)}
+  .char-count{font-family:'Space Mono',monospace;font-size:0.75rem;color:var(--color-text-tertiary)}
+  .char-count.warn{color:#f59e0b}
+  .char-count.over{color:var(--neg)}
+  .analyze-btn{background:var(--bird);color:white;border:none;border-radius:99px;padding:0.5rem 1.25rem;font-size:0.85rem;font-weight:600;cursor:pointer;transition:all 0.15s;font-family:'DM Sans',sans-serif}
+  .analyze-btn:hover{background:var(--bird-dark)}
+  .analyze-btn:disabled{opacity:0.5;cursor:not-allowed}
+  .samples{margin-bottom:1.5rem}
+  .samples-label{font-size:0.75rem;color:var(--color-text-secondary);margin-bottom:0.5rem;font-weight:500;text-transform:uppercase;letter-spacing:0.05em}
+  .sample-chips{display:flex;flex-wrap:wrap;gap:0.5rem}
+  .chip{border:0.5px solid var(--color-border-secondary);border-radius:99px;padding:0.3rem 0.75rem;font-size:0.75rem;cursor:pointer;color:var(--color-text-secondary);background:var(--color-background-secondary);transition:all 0.1s;white-space:nowrap}
+  .chip:hover{border-color:var(--bird);color:var(--bird)}
+  .result{border-radius:16px;padding:1.25rem;margin-bottom:1rem;border:1px solid transparent;display:none}
+  .result.pos{background:var(--pos-bg);border-color:#bbf7d0}
+  .result.neg{background:var(--neg-bg);border-color:#fecaca}
+  .result.neu{background:var(--neu-bg);border-color:var(--color-border-secondary)}
+  .result-header{display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem}
+  .emoji-badge{font-size:2rem}
+  .sentiment-label{font-family:'Space Mono',monospace;font-size:1.25rem;font-weight:700}
+  .sentiment-label.pos{color:var(--pos)}
+  .sentiment-label.neg{color:var(--neg)}
+  .sentiment-label.neu{color:var(--neu)}
+  .confidence-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.75rem;margin-bottom:1rem}
+  .conf-card{background:rgba(255,255,255,0.6);border-radius:10px;padding:0.75rem;text-align:center}
+  .conf-card label{font-size:0.7rem;font-weight:600;display:block;margin-bottom:0.3rem;text-transform:uppercase;letter-spacing:0.05em}
+  .conf-card label.pos{color:var(--pos)}
+  .conf-card label.neg{color:var(--neg)}
+  .conf-card label.neu{color:var(--neu)}
+  .conf-val{font-family:'Space Mono',monospace;font-size:1.1rem;font-weight:700;color:var(--color-text-primary)}
+  .bar-wrap{height:6px;background:rgba(0,0,0,0.08);border-radius:3px;margin-top:0.4rem;overflow:hidden}
+  .bar-fill{height:100%;border-radius:3px;transition:width 0.6s cubic-bezier(.4,0,.2,1)}
+  .bar-fill.pos{background:var(--pos)}
+  .bar-fill.neg{background:var(--neg)}
+  .bar-fill.neu{background:var(--neu)}
+  .analysis-text{font-size:0.9rem;color:var(--color-text-secondary);line-height:1.6;background:rgba(255,255,255,0.5);border-radius:10px;padding:0.75rem}
+  .keywords{display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.75rem}
+  .kw{font-size:0.72rem;padding:0.2rem 0.6rem;border-radius:99px;font-weight:500}
+  .kw.pos{background:#dcfce7;color:#15803d}
+  .kw.neg{background:#fee2e2;color:#b91c1c}
+  .kw.neu{background:#e5e7eb;color:#374151}
+  .history{margin-top:1.5rem}
+  .history-label{font-size:0.75rem;color:var(--color-text-secondary);font-weight:500;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.75rem}
+  .hist-item{display:flex;align-items:center;gap:0.75rem;padding:0.6rem 0.75rem;border-radius:10px;background:var(--color-background-secondary);margin-bottom:0.5rem;cursor:pointer}
+  .hist-item:hover{background:var(--color-background-tertiary)}
+  .hist-badge{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+  .hist-badge.pos{background:var(--pos)}
+  .hist-badge.neg{background:var(--neg)}
+  .hist-badge.neu{background:var(--neu)}
+  .hist-text{font-size:0.82rem;color:var(--color-text-secondary);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hist-label{font-family:'Space Mono',monospace;font-size:0.7rem;font-weight:700}
+  .hist-label.pos{color:var(--pos)}
+  .hist-label.neg{color:var(--neg)}
+  .hist-label.neu{color:var(--neu)}
+  .spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,0.4);border-top-color:white;border-radius:50%;animation:spin 0.6s linear infinite;vertical-align:middle}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .stats-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:0.5rem;margin-bottom:1.5rem}
+  .stat{background:var(--color-background-secondary);border-radius:10px;padding:0.75rem;text-align:center}
+  .stat-num{font-family:'Space Mono',monospace;font-size:1.4rem;font-weight:700;color:var(--color-text-primary)}
+  .stat-lbl{font-size:0.72rem;color:var(--color-text-secondary);margin-top:0.2rem}
+</style>
+
+<div class="app">
+  <div class="header">
+    <h1>Tweet<span>Sense</span> <span style="color:var(--color-text-tertiary);font-size:1rem">NLP</span></h1>
+    <p>AI-powered sentiment analysis for Twitter / X posts</p>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat"><div class="stat-num" id="total-count">0</div><div class="stat-lbl">analyzed</div></div>
+    <div class="stat"><div class="stat-num" id="pos-count" style="color:var(--pos)">0</div><div class="stat-lbl">positive</div></div>
+    <div class="stat"><div class="stat-num" id="neg-count" style="color:var(--neg)">0</div><div class="stat-lbl">negative</div></div>
+  </div>
+
+  <div class="samples">
+    <div class="samples-label">Try a sample tweet</div>
+    <div class="sample-chips">
+      <div class="chip" onclick="loadSample(0)">Just won first place!</div>
+      <div class="chip" onclick="loadSample(1)">App keeps crashing</div>
+      <div class="chip" onclick="loadSample(2)">Meeting at 3pm today</div>
+      <div class="chip" onclick="loadSample(3)">Missing my best friend</div>
+      <div class="chip" onclick="loadSample(4)">Ordered coffee, got tea</div>
+    </div>
+  </div>
+
+  <div class="tweet-box">
+    <!-- Notice: No API key input field here anymore! -->
+    <textarea id="tweet-input" rows="4" maxlength="280" placeholder="What's happening? Paste or type a tweet to analyze its sentiment..."></textarea>
+    <div class="tweet-footer">
+      <span class="char-count" id="char-counter">0 / 280</span>
+      <button class="analyze-btn" id="analyze-btn" onclick="analyze()">Analyze sentiment</button>
+    </div>
+  </div>
+
+  <div class="result" id="result-box"></div>
+
+  <div class="history" id="history-section" style="display:none">
+    <div class="history-label">Analysis history</div>
+    <div id="history-list"></div>
+  </div>
+</div>
+
+<script>
+const samples=["Just won first place at the hackathon!! This is the best day of my life 🏆🎉 so proud of my team!","This app crashes every single time I open it. Absolutely terrible experience. Wasted 3 hours of my day.","Meeting scheduled for tomorrow at 3pm. Agenda includes Q3 review and budget planning.","Missing my best friend so much today. It's been 6 months since we last saw each other 😢","I ordered a coffee and they gave me tea. Not what I wanted but I guess I'll survive lol"];
+const history=[];
+let totalCount=0,posCount=0,negCount=0;
+
+const textarea=document.getElementById('tweet-input');
+const counter=document.getElementById('char-counter');
+textarea.addEventListener('input',()=>{
+  const n=textarea.value.length;
+  counter.textContent=`${n} / 280`;
+  counter.className='char-count'+(n>260?' warn':'')+(n>280?' over':'');
+});
+
+function loadSample(i){textarea.value=samples[i];const e=new Event('input');textarea.dispatchEvent(e)}
+
+async function analyze(){
+  const text = textarea.value.trim();
+  if(!text) return;
+
+  const btn = document.getElementById('analyze-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Analyzing...';
+  
+  const rb = document.getElementById('result-box');
+  rb.style.display = 'none';
+
+  try {
+    // We send the text to YOUR new secure backend, NOT directly to OpenAI
+    const resp = await fetch("/api/analyze", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: text })
+    });
+
+    if (!resp.ok) {
+        throw new Error(`Server error: ${resp.status}`);
+    }
+
+    const r = await resp.json();
+    showResult(r, text);
+    
+  } catch(e) {
+    console.error(e);
+    rb.className = 'result neu';
+    rb.innerHTML = `<p style="color:var(--neg); padding: 0.5rem;">Analysis Failed. Ensure your backend server is running.</p>`;
+    rb.style.display = 'block';
+  }
+  btn.disabled = false; btn.innerHTML = 'Analyze sentiment';
+}
+
+function showResult(r,text){
+  const rb=document.getElementById('result-box');
+  rb.innerHTML = `
+    <div class="result-header">
+      <div class="emoji-badge">${r.emoji||'💬'}</div>
+      <div>
+        <div class="sentiment-label ${r.sentiment}">${r.sentiment.charAt(0).toUpperCase()+r.sentiment.slice(1)}</div>
+        <div style="font-size:0.8rem;color:var(--color-text-secondary);margin-top:0.2rem">${Math.round(r.confidence*100)}% confidence</div>
+      </div>
+    </div>
+    <div class="confidence-row">
+      <div class="conf-card"><label class="pos">Positive</label><div class="conf-val">${Math.round(r.scores.positive*100)}%</div><div class="bar-wrap"><div class="bar-fill pos" style="width:${Math.round(r.scores.positive*100)}%"></div></div></div>
+      <div class="conf-card"><label class="neg">Negative</label><div class="conf-val">${Math.round(r.scores.negative*100)}%</div><div class="bar-wrap"><div class="bar-fill neg" style="width:${Math.round(r.scores.negative*100)}%"></div></div></div>
+      <div class="conf-card"><label class="neu">Neutral</label><div class="conf-val">${Math.round(r.scores.neutral*100)}%</div><div class="bar-wrap"><div class="bar-fill neu" style="width:${Math.round(r.scores.neutral*100)}%"></div></div></div>
+    </div>
+    <div class="analysis-text">${r.analysis}</div>
+    <div class="keywords">${r.keywords.map(k=>`<span class="kw ${r.sentiment}">${k}</span>`).join('')}</div>
+  `;
+
+  rb.className='result '+r.sentiment;
+  rb.style.display='block';
+
+  totalCount++;
+  if(r.sentiment==='positive')posCount++; else if(r.sentiment==='negative')negCount++;
+  document.getElementById('total-count').textContent=totalCount;
+  document.getElementById('pos-count').textContent=posCount;
+  document.getElementById('neg-count').textContent=negCount;
+
+  history.unshift({text:text.slice(0,60)+(text.length>60?'…':''),sentiment:r.sentiment,label:r.sentiment.charAt(0).toUpperCase()+r.sentiment.slice(1)});
+  if(history.length>5)history.pop();
+  renderHistory();
+}
+
+function renderHistory(){
+  const sec=document.getElementById('history-section');
+  sec.style.display='block';
+  document.getElementById('history-list').innerHTML=history.map(h=>`
+    <div class="hist-item" onclick="document.getElementById('tweet-input').value='${h.text.replace(/'/g,"\\'")}';new Event('input')">
+      <div class="hist-badge ${h.sentiment}"></div>
+      <div class="hist-text">${h.text}</div>
+      <div class="hist-label ${h.sentiment}">${h.label}</div>
+    </div>`).join('');
+}
+</script>
